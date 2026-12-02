@@ -303,22 +303,24 @@ function openTur(id){
   const dots=th=>`<div class="threat" title="Gefahr">${[1,2,3,4,5].map(i=>`<i class="${th&&i<=th?'f':''}"></i>`).join('')}</div>`;
   const cmp=t=>{if(t.sc==null||us.sc==null)return'';const d=t.sc-us.sc;return d>.6?'Laut Statistik stärker als wir.':d<-.6?'Laut Statistik schwächer als wir.':'Laut Statistik etwa auf Augenhöhe.'};
   const stat=t=>t.sp?`${t.platz?t.platz+'. Platz · ':''}${t.pkt} Pkt aus ${t.sp} Spielen · ${t.s}S ${t.u}U ${t.nl}N · Tore ${t.tore}`:'Noch keine Statistik';
-  const oppHtml=opp.length?opp.map((t,i)=>{const lab=t.sc==null?'':i===0?'<span class="tag loss">am gefährlichsten</span>':(us.sc!=null&&t.sc<us.sc-.6)?'<span class="tag win">weniger gefährlich</span>':'';
+  const oppHtml=opp.length?opp.map((t,i)=>{const lab=t.sc==null?'':(i===0&&opp.filter(x=>x.sc!=null).length>1)?'<span class="tag loss">am gefährlichsten</span>':(us.sc!=null&&t.sc<us.sc-.6)?'<span class="tag win">weniger gefährlich</span>':'';
     return `<div class="card" style="padding:16px;margin-top:10px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
       <h3 style="font-size:19px;font-weight:500">${esc(t.n)}</h3><div style="display:flex;gap:8px;align-items:center">${lab}${dots(t.th)}</div></div>
       <p class="small" style="color:#cfd6e3;margin-top:6px">Spielt in: <b>${esc(t.liga||'unbekannt')}</b>${ligaTxt(t.liga)?' ('+ligaTxt(t.liga)+')':''}</p>
       <p class="small muted" style="margin-top:4px">${esc(stat(t))}${cmp(t)?' · '+cmp(t):''}</p>${t.notiz?`<p class="small" style="color:#d2d8e4;margin-top:6px">${esc(t.notiz)}</p>`:''}</div>`}).join('')
     :'<p class="small muted">Die Gegner stehen fest, sobald die Teilnehmerliste veröffentlicht ist.</p>';
-  $('#dcontent').innerHTML=`<div class="mono kicker">Hallenturnier · ${fmtD(T.d,{weekday:'long',day:'numeric',month:'long'})} · ${esc(T.ort)}</div>
+  $('#dcontent').innerHTML=`<div class="mono kicker">Hallenturnier · ${fmtD(T.d,{weekday:'long',day:'numeric',month:'long'})}${T.kat?' · '+esc(T.kat):''}</div>
    <h2 style="font-size:clamp(28px,5vw,42px);font-weight:400">${esc(T.name)}</h2>
+   <p class="small muted" style="margin-top:6px">📍 ${esc(T.ort)}</p>
    ${games.length?'':`<p style="color:#d2d8e4;margin-top:10px">${esc(T.status||'')}</p>`}
+   ${(T.infos||[]).length?`<div class="mono kicker" style="margin-top:22px">Wichtig</div><ul class="dots small">${T.infos.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
    ${T.updated?`<p class="small muted" style="margin-top:6px">Zuletzt aktualisiert: ${new Date(T.updated).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${T.quelle?` · <a href="${esc(T.quelle)}" target="_blank" rel="noopener" style="color:var(--blue3)">Quelle</a>`:''}</p>`:''}
    ${T.d===today&&games.length?'<p class="small" style="color:var(--blue3);margin-top:8px">● Live: Diese Ansicht lädt sich am Turniertag alle 2 Minuten neu.</p>':''}
    ${koHtml}
    ${ours.length?`<div class="mono kicker" style="margin-top:26px">Unsere Spiele</div>${ours.map(g=>rowR(g,g===nextOurs)).join('')}`:''}
    ${grpHtml}
    ${games.length?`<div class="mono kicker" style="margin-top:26px">Ganzer Ablauf</div>${games.map(g=>rowR(g,false)).join('')}`:''}
-   <div class="mono kicker" style="margin-top:26px">Gegner · von gefährlich bis weniger gefährlich</div>${oppHtml}
+   <div class="mono kicker" style="margin-top:26px">Gegner · von gefährlich bis weniger gefährlich</div>${oppHtml}${opp.some(t=>t.sc==null)?'<p class="small muted" style="margin-top:10px">Bei Teams ohne Striche fehlen Liga und Statistik noch. Sie werden ergänzt, sobald sie bekannt sind.</p>':''}
    <p class="small muted" style="margin-top:18px">Gefahr = Liga-Stufe plus Punkte und Tordifferenz pro Spiel aus der Meisterschaft draussen (11 gegen 11). In der Halle kann es anders laufen.</p>`;
   $('#drawer').classList.add('open');document.body.style.overflow='hidden';curTur=id;
 }

@@ -92,16 +92,21 @@ const M=[
 const UP=[
  {d:'2026-11-14',t:'15:00',what:'Trainingsspiel',o:'FC Amicitia Riehen a',where:'Heimspiel (Spielnr. 714828)',tag:'blue'},
  {d:'2026-11-28',t:'15:00',what:'Trainingsspiel',o:'FC Telegraph BS 2',where:'Heimspiel (Spielnr. 714346)',tag:'blue'},
- {d:'2026-12-12',t:'',what:'Hallenturnier · bestätigt, Zeit folgt',o:'FC Reinach BL',where:'Reinach BL',tag:'blue',keep:true,tid:'reinach-26'}
+ {d:'2026-12-12',t:'',what:'Hallenturnier · Kategorie C2/C3 · Zeiten folgen',o:'Futsal Masters / Skillz Cup',where:'Sporthalle Fiechten, Reinach BL',tag:'blue',keep:true,tid:'reinach-26'}
 ];
 // Hallenturniere: Ablauf + Gegner (wird beim Klick auf den Termin angezeigt)
 // teams: {n:'FC Pratteln C2',liga:'1. Stärkeklasse',platz:5,sp:8,s:4,u:1,nl:3,tore:'40:28',pkt:13,notiz:''}
 //   Teams aus unserer Gruppe bekommen Liga + Statistik automatisch aus der Tabelle.
 // spiele: {t:'13:00',feld:'1',gr:'A',a:'AS Timau Basel a',b:'FC Pratteln C2',sa:null,sb:null}
 const TURNIERE={
- 'reinach-26':{name:'Hallenturnier FC Reinach',d:'2026-12-12',ort:'Reinach BL',updated:null,quelle:null,
-  status:'Der Spielplan ist noch nicht veröffentlicht. Sobald er da ist, steht hier der ganze Ablauf mit allen Zeiten.',
-  teams:[],spiele:[]}
+ 'reinach-26':{name:'Futsal Masters / Skillz Cup 2026',kat:'Kategorie C2/C3',d:'2026-12-12',ort:'Sporthalle Fiechten, Reinach BL',updated:'2026-12-02T12:00:00Z',quelle:null,
+  status:'Anstosszeiten und Spielplan sind noch nicht veröffentlicht. Sobald sie da sind, steht hier der ganze Ablauf mit allen Zeiten.',
+  infos:['8 Mannschaften in der Kategorie C2/C3, davon 3 Teams von AS Timau.',
+   'AS Timau ist in der C1-Kategorie (am Nachmittag) nicht eingetragen.',
+   'Am Sonntag, 13.12., ist in Fiechten bisher nur ein G-Junioren-Turnier ausgeschrieben, kein C-Turnier.',
+   'Quelle: offizielle Teilnehmerliste Futsal Masters 2026 (Stand 02.12.).'],
+  teams:[{n:'FC Pratteln C2'},{n:'SV Muttenz C2'},{n:'FC Ettingen Rot'},{n:'FC Black Stars C2'},{n:'FC Aarwangen'}],
+  spiele:[]}
 };
 // wiederkehrendes Training (wird automatisch als nächste Termine angezeigt)
 const TRAININGS=[
