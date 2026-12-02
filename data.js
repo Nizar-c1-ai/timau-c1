@@ -92,8 +92,17 @@ const M=[
 const UP=[
  {d:'2026-11-14',t:'15:00',what:'Trainingsspiel',o:'FC Amicitia Riehen a',where:'Heimspiel (Spielnr. 714828)',tag:'blue'},
  {d:'2026-11-28',t:'15:00',what:'Trainingsspiel',o:'FC Telegraph BS 2',where:'Heimspiel (Spielnr. 714346)',tag:'blue'},
- {d:'2026-12-12',t:'',what:'Hallenturnier · bestätigt, Zeit folgt',o:'FC Reinach BL',where:'Reinach BL',tag:'blue',keep:true}
+ {d:'2026-12-12',t:'',what:'Hallenturnier · bestätigt, Zeit folgt',o:'FC Reinach BL',where:'Reinach BL',tag:'blue',keep:true,tid:'reinach-26'}
 ];
+// Hallenturniere: Ablauf + Gegner (wird beim Klick auf den Termin angezeigt)
+// teams: {n:'FC Pratteln C2',liga:'1. Stärkeklasse',platz:5,sp:8,s:4,u:1,nl:3,tore:'40:28',pkt:13,notiz:''}
+//   Teams aus unserer Gruppe bekommen Liga + Statistik automatisch aus der Tabelle.
+// spiele: {t:'13:00',feld:'1',gr:'A',a:'AS Timau Basel a',b:'FC Pratteln C2',sa:null,sb:null}
+const TURNIERE={
+ 'reinach-26':{name:'Hallenturnier FC Reinach',d:'2026-12-12',ort:'Reinach BL',updated:null,quelle:null,
+  status:'Der Spielplan ist noch nicht veröffentlicht. Sobald er da ist, steht hier der ganze Ablauf mit allen Zeiten.',
+  teams:[],spiele:[]}
+};
 // wiederkehrendes Training (wird automatisch als nächste Termine angezeigt)
 const TRAININGS=[
  {wd:4,from:'2026-11-19',t:'',what:'Hallentraining',o:'Hallentraining',where:'Jeden Donnerstag · Zeit folgt'}
