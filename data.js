@@ -92,21 +92,44 @@ const M=[
 const UP=[
  {d:'2026-11-14',t:'15:00',what:'Trainingsspiel',o:'FC Amicitia Riehen a',where:'Heimspiel (Spielnr. 714828)',tag:'blue'},
  {d:'2026-11-28',t:'15:00',what:'Trainingsspiel',o:'FC Telegraph BS 2',where:'Heimspiel (Spielnr. 714346)',tag:'blue'},
- {d:'2026-12-12',t:'',what:'Hallenturnier · Kategorie C2/C3 · Zeiten folgen',o:'Futsal Masters / Skillz Cup',where:'Sporthalle Fiechten, Reinach BL',tag:'blue',keep:true,tid:'reinach-26'}
+ {d:'2026-12-12',t:'08:15',what:'Hallenturnier · Junioren C (C2/C3) · 3 Teams von Timau',o:'Futsal Masters',where:'Sporthalle Fiechten, Reinach BL',tag:'blue',keep:true,tid:'reinach-26'}
 ];
 // Hallenturniere: Ablauf + Gegner (wird beim Klick auf den Termin angezeigt)
 // teams: {n:'FC Pratteln C2',liga:'1. Stärkeklasse',platz:5,sp:8,s:4,u:1,nl:3,tore:'40:28',pkt:13,notiz:''}
 //   Teams aus unserer Gruppe bekommen Liga + Statistik automatisch aus der Tabelle.
 // spiele: {t:'13:00',feld:'1',gr:'A',a:'AS Timau Basel a',b:'FC Pratteln C2',sa:null,sb:null}
 const TURNIERE={
- 'reinach-26':{name:'Futsal Masters / Skillz Cup 2026',kat:'Kategorie C2/C3',d:'2026-12-12',ort:'Sporthalle Fiechten, Reinach BL',updated:'2026-12-02T12:00:00Z',quelle:null,
-  status:'Anstosszeiten und Spielplan sind noch nicht veröffentlicht. Sobald sie da sind, steht hier der ganze Ablauf mit allen Zeiten.',
-  infos:['8 Mannschaften in der Kategorie C2/C3, davon 3 Teams von AS Timau.',
-   'AS Timau ist in der C1-Kategorie (am Nachmittag) nicht eingetragen.',
-   'Am Sonntag, 13.12., ist in Fiechten bisher nur ein G-Junioren-Turnier ausgeschrieben, kein C-Turnier.',
-   'Quelle: offizielle Teilnehmerliste Futsal Masters 2026 (Stand 02.12.).'],
+ 'reinach-26':{name:'Futsal Masters 2026',kat:'Junioren C – C2 und C3',d:'2026-12-12',ort:'Sporthalle Fiechten, 4153 Reinach BL',updated:'2026-12-07T20:00:00Z',quelle:'https://www.turnieragenda.ch/event/schedule-live/41759',
+  status:'',
+  infos:['Beginn 08:15, letztes Spiel (Final) um 11:05. Alle Spiele auf Feld 1.',
+   'AS Timau spielt mit 3 Teams: A und B mit Spielern aus der C1 (A ist das stärkere Team), C mit Spielern aus der C2.',
+   'Wer in welchem Team spielt, ist noch offen. Das entscheidet Ali.',
+   '2 Gruppen mit je 4 Teams, danach Halbfinal und Platzierungsspiele. Timau B und C spielen um 09:45 gegeneinander.',
+   'Spieldauer 9 Minuten, 1 Minute Pause. 4 Feldspieler + Torwart. Rückpassregel gilt.',
+   'Rangierung: Punkte, dann Direktbegegnung, dann Tordifferenz, dann erzielte Tore.',
+   'Startgeld CHF 120 pro Team.',
+   'Am Turniertag kommen die Resultate automatisch von turnieragenda.ch (Link unten bei „Quelle“).'],
   teams:[{n:'FC Pratteln C2'},{n:'SV Muttenz C2'},{n:'FC Ettingen Rot'},{n:'FC Black Stars C2'},{n:'FC Aarwangen'}],
-  spiele:[]}
+  spiele:[
+   {nr:1,t:'08:15',feld:'1',gr:'A',a:'FC Pratteln C2',b:'AS Timau Basel A',sa:null,sb:null},
+   {nr:2,t:'08:25',feld:'1',gr:'B',a:'AS Timau Basel B',b:'FC Ettingen Rot',sa:null,sb:null},
+   {nr:3,t:'08:35',feld:'1',gr:'A',a:'FC Aarwangen',b:'SV Muttenz C2',sa:null,sb:null},
+   {nr:4,t:'08:45',feld:'1',gr:'B',a:'FC Black Stars C2',b:'AS Timau Basel C',sa:null,sb:null},
+   {nr:5,t:'08:55',feld:'1',gr:'A',a:'FC Pratteln C2',b:'FC Aarwangen',sa:null,sb:null},
+   {nr:6,t:'09:05',feld:'1',gr:'B',a:'AS Timau Basel B',b:'FC Black Stars C2',sa:null,sb:null},
+   {nr:7,t:'09:15',feld:'1',gr:'A',a:'AS Timau Basel A',b:'SV Muttenz C2',sa:null,sb:null},
+   {nr:8,t:'09:25',feld:'1',gr:'B',a:'FC Ettingen Rot',b:'AS Timau Basel C',sa:null,sb:null},
+   {nr:9,t:'09:35',feld:'1',gr:'A',a:'SV Muttenz C2',b:'FC Pratteln C2',sa:null,sb:null},
+   {nr:10,t:'09:45',feld:'1',gr:'B',a:'AS Timau Basel C',b:'AS Timau Basel B',sa:null,sb:null},
+   {nr:11,t:'09:55',feld:'1',gr:'A',a:'AS Timau Basel A',b:'FC Aarwangen',sa:null,sb:null},
+   {nr:12,t:'10:05',feld:'1',gr:'B',a:'FC Ettingen Rot',b:'FC Black Stars C2',sa:null,sb:null},
+   {nr:13,t:'10:15',feld:'1',runde:'Halbfinal 1',a:'1. Gruppe A',b:'2. Gruppe B',sa:null,sb:null},
+   {nr:14,t:'10:25',feld:'1',runde:'Halbfinal 2',a:'1. Gruppe B',b:'2. Gruppe A',sa:null,sb:null},
+   {nr:15,t:'10:35',feld:'1',runde:'Spiel um Rang 7',a:'4. Gruppe A',b:'4. Gruppe B',sa:null,sb:null},
+   {nr:16,t:'10:45',feld:'1',runde:'Spiel um Rang 5',a:'3. Gruppe A',b:'3. Gruppe B',sa:null,sb:null},
+   {nr:17,t:'10:55',feld:'1',runde:'Spiel um Rang 3',a:'Verlierer Halbfinal 1',b:'Verlierer Halbfinal 2',sa:null,sb:null},
+   {nr:18,t:'11:05',feld:'1',runde:'Final',a:'Sieger Halbfinal 1',b:'Sieger Halbfinal 2',sa:null,sb:null}
+  ]}
 };
 // wiederkehrendes Training (wird automatisch als nächste Termine angezeigt)
 const TRAININGS=[

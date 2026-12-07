@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: '17 5 * * *'     # jeden Tag ca. 06:17 / 07:17 Schweizer Zeit
     - cron: '17 19 * * 0,3,6' # zusätzlich Mi, Sa, So Abend (nach den Spielen)
+    - cron: '*/10 7-10 12 12 *' # Hallenturnier 12.12.: alle 10 Min Live-Resultate (08–11 Uhr)
   workflow_dispatch:          # manuell: Actions -> "Run workflow"
   push:
     branches: [main]
@@ -29,16 +30,20 @@ jobs:
       - name: FVNWS-Matchcenter auslesen
         continue-on-error: true   # bei einem Fehler wird trotzdem mit den letzten Daten veröffentlicht
         run: node scripts/update.mjs
+      - name: Turnier-Resultate (turnieragenda.ch, nur am Turniertag)
+        continue-on-error: true
+        run: node scripts/turnier.mjs
       - name: Änderungen speichern
         run: |
           git config user.name "timau-bot"
           git config user.email "timau-bot@users.noreply.github.com"
-          git add live.json
+          git add live.json turnier.json 2>/dev/null || git add live.json
           git diff --cached --quiet || (git commit -m "Daten aktualisiert $(date +'%d.%m.%Y %H:%M')" && git push)
       - name: Webseite vorbereiten
         run: |
           mkdir -p _site
           cp -r index.html datenschutz.html app.css fonts.css fonts app.js data.js live.json sw.js manifest.webmanifest img _site/
+          if [ -f turnier.json ]; then cp turnier.json _site/; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

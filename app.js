@@ -68,6 +68,7 @@ async function loadLive(){
   }catch(e){}
 }
 const isTimauName=s=>/Timau/i.test(s);
+const timauShort=n=>{const m=(n||'').match(/Timau Basel\s+([A-D])$/);return m?'Timau '+m[1]:'AS Timau'};
 
 async function boot(){
 await loadLive();
@@ -280,23 +281,24 @@ function openTur(id){
   const ours=games.filter(g=>isTimauName(g.a)||isTimauName(g.b));
   const today=new Date().toISOString().slice(0,10),now=new Date().toTimeString().slice(0,5);
   const nextOurs=T.d===today?ours.find(g=>g.sa==null&&(g.t||'')>=now):null;
-  const sn=n=>esc(isTimauName(n)?'AS Timau':n);
+  const sn=n=>esc(isTimauName(n)?timauShort(n):n);
   const row=(g,hl)=>{const played=g.sa!=null&&g.sb!=null;const mine=isTimauName(g.a)||isTimauName(g.b);
     let r='';if(played&&mine){const u=isTimauName(g.a)?g.sa:g.sb,o=isTimauName(g.a)?g.sb:g.sa;r=u>o?'W':u<o?'L':'D'}
     return `<div class="rrow" style="${mine?'font-weight:700;color:#fff;':''}${hl?'background:rgba(59,123,255,.14);border-radius:10px;padding-left:8px;padding-right:8px':''}">
       <span><span class="mono" style="display:inline-block;min-width:52px">${esc(g.t||'–')}</span>${sn(g.a)} – ${sn(g.b)}${g.feld?` <span class="small muted">· Feld ${esc(g.feld)}</span>`:''}${g.gr?` <span class="small muted">· Gr. ${esc(g.gr)}</span>`:''}${hl?' <span class="tag blue">als Nächstes</span>':''}</span>
       <span class="s ${r}">${played?g.sa+':'+g.sb:''}</span></div>`};
   // Gruppentabellen aus gespielten Gruppenspielen + wie weit jedes Team gekommen ist
-  const KO=['Achtelfinal','Viertelfinal','Halbfinal','Platz 3','Final'];
+  const KO=['Achtelfinal','Viertelfinal','Halbfinal','Platz','Spiel um','Final'];
   const isKO=g=>g.runde&&KO.some(k=>norm(g.runde).startsWith(norm(k)));
   const grp={};games.filter(g=>!isKO(g)).forEach(g=>{const k=g.gr||'';grp[k]=grp[k]||{};
     [g.a,g.b].forEach(n=>grp[k][n]=grp[k][n]||{n,sp:0,p:0,f:0,a:0});
     if(g.sa==null||g.sb==null)return;const A=grp[k][g.a],B=grp[k][g.b];A.sp++;B.sp++;A.f+=g.sa;A.a+=g.sb;B.f+=g.sb;B.a+=g.sa;
     if(g.sa>g.sb)A.p+=3;else if(g.sa<g.sb)B.p+=3;else{A.p++;B.p++}});
-  const grpHtml=Object.keys(grp).some(k=>Object.values(grp[k]).some(t=>t.sp))?Object.keys(grp).sort().map(k=>{const rows=Object.values(grp[k]).sort((x,y)=>y.p-x.p||(y.f-y.a)-(x.f-x.a)||y.f-x.f);
+  const grpHtml=Object.keys(grp).some(k=>Object.values(grp[k]).some(t=>t.sp))?Object.keys(grp).sort().map(k=>{const h2h=(x,y)=>{const g=games.find(g=>!isKO(g)&&g.sa!=null&&g.sb!=null&&((g.a===x.n&&g.b===y.n)||(g.a===y.n&&g.b===x.n)));if(!g)return 0;const gx=g.a===x.n?g.sa:g.sb,gy=g.a===x.n?g.sb:g.sa;return gy-gx};
+    const rows=Object.values(grp[k]).sort((x,y)=>y.p-x.p||h2h(x,y)||(y.f-y.a)-(x.f-x.a)||y.f-x.f);
     return `<div class="mono kicker" style="margin-top:20px">${k?'Gruppe '+esc(k):'Tabelle'}</div>${rows.map((t,i)=>`<div class="rrow" style="${isTimauName(t.n)?'font-weight:700;color:#fff':''}"><span>${i+1}. ${sn(t.n)}</span><span class="mono small">${t.sp} Sp · ${t.f}:${t.a} · <b>${t.p} Pkt</b></span></div>`).join('')}`}).join(''):'';
   const stage={};games.filter(isKO).forEach(g=>{const r=KO.find(k=>norm(g.runde).startsWith(norm(k)));
-    [g.a,g.b].forEach(n=>{if(n&&!/^(sieger|verlierer|1\.|2\.|3\.|4\.)/i.test(n))stage[n]=r==='Platz 3'?'im Spiel um Platz 3':'im '+r});
+    [g.a,g.b].forEach(n=>{if(n&&!/^(sieger|verlierer|1\.|2\.|3\.|4\.)/i.test(n))stage[n]=(r==='Platz'||r==='Spiel um')?'im '+g.runde:'im '+r});
     if(r==='Final'&&g.sa!=null&&g.sb!=null&&g.sa!==g.sb)stage[g.sa>g.sb?g.a:g.b]='Turniersieger 🏆'});
   const koHtml=Object.keys(stage).length?`<div class="mono kicker" style="margin-top:26px">So weit sind die Teams</div>${Object.entries(stage).map(([n,s])=>`<div class="rrow" style="${isTimauName(n)?'font-weight:700;color:#fff':''}"><span>${sn(n)}</span><span class="tag ${/sieger/i.test(s)?'amber':'blue'}">${esc(s)}</span></div>`).join('')}`:'';
   const rowR=(g,hl)=>row(g,hl).replace('<span><span class="mono"',`<span>${isKO(g)?`<span class="tag amber" style="margin-right:6px">${esc(g.runde)}</span>`:''}<span class="mono"`);
@@ -325,16 +327,28 @@ function openTur(id){
   $('#drawer').classList.add('open');document.body.style.overflow='hidden';curTur=id;
 }
 let curTur=null;
+// Live-Resultate vom Turnier (turnier.json, wird am Turniertag automatisch von turnieragenda.ch geholt)
+async function loadTurLive(){
+  if(typeof TURNIERE==='undefined')return false;
+  try{const r=await fetch('turnier.json',{cache:'no-store'});if(!r.ok)return false;const J=await r.json();
+    const T=J&&TURNIERE[J.tid];if(!T||!Array.isArray(J.spiele)||!J.spiele.length)return false;
+    let ch=false;J.spiele.forEach(x=>{const g=(T.spiele||[]).find(g=>g.nr===x.nr);if(!g)return;
+      ['a','b','sa','sb','t'].forEach(k=>{if(x[k]!==undefined&&x[k]!==null&&x[k]!==''&&g[k]!==x[k]){g[k]=x[k];ch=true}})});
+    if(J.updated&&J.updated!==T.updated){T.updated=J.updated;ch=true}
+    if(ch&&curTur&&$('#drawer').classList.contains('open'))openTur(curTur);
+    return ch}catch(e){return false}
+}
+loadTurLive();
 // Am Turniertag: neue Daten (Resultate, Halbfinal …) alle 2 Minuten nachladen
 setInterval(async()=>{
   const today=new Date().toISOString().slice(0,10);
   if(typeof TURNIERE==='undefined'||!Object.values(TURNIERE).some(T=>T.d===today))return;
   try{const txt=await fetch('data.js',{cache:'no-store'}).then(r=>r.text());
     const fresh=new Function(txt+';return typeof TURNIERE!=="undefined"?TURNIERE:null')();
-    if(!fresh||JSON.stringify(fresh)===JSON.stringify(TURNIERE))return;
-    Object.keys(fresh).forEach(k=>TURNIERE[k]=fresh[k]);
-    if(curTur&&$('#drawer').classList.contains('open'))openTur(curTur);
+    if(fresh&&JSON.stringify(fresh)!==JSON.stringify(TURNIERE)){Object.keys(fresh).forEach(k=>TURNIERE[k]=fresh[k]);
+      if(curTur&&$('#drawer').classList.contains('open'))openTur(curTur)}
   }catch(e){}
+  await loadTurLive();
 },120000);
 const closeDrawer=()=>{$('#drawer').classList.remove('open');document.body.style.overflow=''};
 $('#drawer .bk').onclick=closeDrawer;$('#drawer .x').onclick=closeDrawer;
@@ -354,7 +368,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
     const cls=u.tag==='amber'?'amber':u.tag==='win'?'win':'blue';
     const T=u.tid&&typeof TURNIERE!=='undefined'?TURNIERE[u.tid]:null;
     let tinfo='';if(T){const og=(T.spiele||[]).filter(g=>isTimauName(g.a)||isTimauName(g.b)).sort((a,b)=>(a.t||'').localeCompare(b.t||''));
-      tinfo=og.length?`<span class="small" style="color:#cfd6e3">Erstes Spiel ${esc(og[0].t)} gegen ${esc(isTimauName(og[0].a)?og[0].b:og[0].a)}</span>`:'';
+      tinfo=og.length?`<span class="small" style="color:#cfd6e3">Erstes Spiel ${esc(og[0].t)}: ${esc(timauShort(isTimauName(og[0].a)?og[0].a:og[0].b))} gegen ${esc(isTimauName(og[0].a)?og[0].b:og[0].a)}</span>`:'';
       tinfo+=`<span class="btn" style="align-self:flex-start;margin-top:8px">Ablauf &amp; Gegner <span class="ar">↗</span></span>`}
     return `<article class="ev rv"${T?` data-tur="${esc(u.tid)}" style="--i:${i%4};cursor:pointer"`:` style="--i:${i%4}${u.tag==='amber'?';opacity:.75':''}"`}><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div class="dt">${dt.getDate()}<span class="mono" style="display:block;margin-top:6px">${lbl}</span></div><span class="tag ${cls}">${days<=0?'heute':'in '+days+' T.'}</span></div>
       <h4>${esc(u.o)}</h4><span class="small muted">${u.what===u.o?'':u.what+'<br>'}${esc(u.where)}</span>${tinfo}</article>`}).join('');
